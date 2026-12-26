@@ -978,6 +978,10 @@ emote_hijack = False
 bot_enabled = True
 reply_enabled = True
 
+# Public-chat auto replies: throttle each sender to avoid flooding the room.
+AUTO_REPLY_COOLDOWN_SECONDS = 5.0
+_auto_reply_last_sent = {}
+
 BOT_UID_FOR_HI = None
 BOT_PW_FOR_HI = None
 
@@ -4625,7 +4629,7 @@ async def TcPChaT(ip, port, AutHToKen, key, iv, ready_event, reg,
                             uid, chat_id, key, iv
                         )
 
-                # plain text (no slash): number or emote name
+                # Public plain-text messages: preserve emote shortcuts and auto-reply otherwise.
                 elif not inPuTMsG.startswith('/'):
                     token = inPuTMsG.strip()
                     emote_id = None
@@ -4642,6 +4646,40 @@ async def TcPChaT(ip, port, AutHToKen, key, iv, ready_event, reg,
                             await SEndPacKeT(online_writer, whisper_writer, 'OnLine', H)
                         except Exception as e:
                             print(f"Plain emote error: {e}")
+                    elif raw_msg.strip() and str(uid) != str(bot_uid):
+                        # Reply to ordinary messages from all players, with a
+                        # per-sender cooldown to prevent public-chat flooding.
+                        now_ts = time.monotonic()
+                        sender_key = str(uid)
+                        last_ts = _auto_reply_last_sent.get(sender_key, 0.0)
+                        if now_ts - last_ts >= AUTO_REPLY_COOLDOWN_SECONDS:
+                            _auto_reply_last_sent[sender_key] = now_ts
+                            if len(_auto_reply_last_sent) > 2000:
+                                cutoff = now_ts - 3600
+                                for old_uid, old_ts in list(_auto_reply_last_sent.items()):
+                                    if old_ts < cutoff:
+                                        _auto_reply_last_sent.pop(old_uid, None)
+                            try:
+                                if is_admin_uid(uid):
+                                    reply_text = (
+                                        f"[B][C][00FF00]জি {admin_honorific(uid)}! "
+                                        "আপনার মেসেজ পেয়েছি। 😊"
+                                    )
+                                else:
+                                    reply_text = (
+                                        "[B][C][00FFFF]আপনার মেসেজ পেয়েছি! 😊 "
+                                        "কমান্ড জানতে /menu লিখুন।"
+                                    )
+                                await safe_send_message(XX, reply_text, uid, chat_id, key, iv)
+                            except Exception as e:
+                                print(f"Auto-reply error: {e}")
+                else:
+                    if str(uid) != str(bot_uid):
+                        await safe_send_message(
+                            XX,
+                            "[B][C][FFCC00]এই কমান্ডটি বুঝতে পারিনি। কমান্ডের তালিকার জন্য /menu লিখুন।",
+                            uid, chat_id, key, iv
+                        )
 
             if chat_ka_task:
                 chat_ka_task.cancel()
