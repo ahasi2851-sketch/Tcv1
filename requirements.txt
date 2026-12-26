@@ -1,6 +1,5 @@
 requests
 httpx
-google
 protobuf
 pycryptodome
 psutil
@@ -11,5 +10,6 @@ pytz
 aiohttp
 cfonts
 google-play-scraper
-
 yt-dlp
+edge-tts
+gTTS
