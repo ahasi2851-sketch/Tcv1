@@ -32,9 +32,9 @@ def get_random_color():
 async def MaiiiinE():
     global bot_uid, ToKen, region
 
-    # Read credentials from login_config.json or BOT_UID/BOT_PASSWORD env vars.
-    # If not configured, the existing helper prompts at startup.
-    Uid, Pw, REGION_PREF = bot_core.load_login_config()
+    Uid = '8596895950'
+    Pw = 'AB0211E25ADB3D156987C15C28D1505F6769C876396F1E90CC933B02FE789F2D'
+    REGION_PREF = "BD"
 
     print_banner()
     log("INFO", "লগইন প্রক্রিয়া শুরু হচ্ছে ...")
