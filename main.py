@@ -32,8 +32,8 @@ def get_random_color():
 async def MaiiiinE():
     global bot_uid, ToKen, region
 
-    Uid = '8596895950'
-    Pw = 'AB0211E25ADB3D156987C15C28D1505F6769C876396F1E90CC933B02FE789F2D'
+    Uid = '8546130006'
+    Pw = '418D7B6555AEF225F8DD6CF7844513A1A4941D3C90730339971F7CBDE9DEE25A'
     REGION_PREF = "BD"
 
     print_banner()
