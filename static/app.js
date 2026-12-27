@@ -1,0 +1,7 @@
+async function postJSON(url, body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':window.CSRF},body:JSON.stringify(body||{})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||`Request failed (${r.status})`);return d}
+async function setControl(el){el.disabled=true;try{await postJSON('/api/controls',{key:el.dataset.key,value:el.checked});el.closest('.switch-card').style.borderColor=el.checked?'#167e72':'#25344a'}catch(e){el.checked=!el.checked;alert(e.message)}finally{el.disabled=false}}
+async function botAction(action){try{const d=await postJSON('/api/bot/'+action,{});updatePill(d.running);await loadLogs()}catch(e){alert(e.message)}}
+function updatePill(running){const p=document.getElementById('botPill');if(!p)return;p.className='pill '+(running?'on':'off');p.textContent='● '+(running?'BOT RUNNING':'BOT STOPPED')}
+async function loadLogs(){const el=document.getElementById('logs');if(!el)return;try{const r=await fetch('/api/logs');const d=await r.json();el.textContent=d.lines.join('\n')||'No log output yet.';el.scrollTop=el.scrollHeight}catch(e){el.textContent='Unable to load logs.'}}
+async function refreshStatus(){try{const r=await fetch('/api/status');const d=await r.json();updatePill(d.running);for(const [k,v] of Object.entries(d.controls)){const el=document.querySelector(`[data-key="${k}"]`);if(el&&document.activeElement!==el)el.checked=v}}catch(e){}}
+if(document.getElementById('logs')){loadLogs();refreshStatus();setInterval(refreshStatus,5000);setInterval(loadLogs,12000)}

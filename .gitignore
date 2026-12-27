@@ -1,0 +1,6 @@
+.env
+__pycache__/
+*.py[cod]
+dashboard.sqlite3
+bot.log
+bot.pid

@@ -362,7 +362,18 @@ async def FS(K, V, region):
 
 
 async def Emote_k(TarGeT, idT, K, V, region):
-    """ইমোট প্যাকেট"""
+    """ইমোট প্যাকেট; admin dashboard switch can disable all emote sends."""
+    try:
+        import json, os
+        control_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bot_control.json")
+        with open(control_path, "r", encoding="utf-8") as control_file:
+            control_data = json.load(control_file)
+        if not control_data.get("emote_commands_enabled", True):
+            return None
+    except FileNotFoundError:
+        pass
+    except Exception as exc:
+        print(f"[DASHBOARD] emote control read error: {exc}")
     fields = {1: 21, 2: {1: 804266360, 2: 909000001, 5: {1: TarGeT, 3: idT}}}
     if region.lower() == "ind":
         packet = '0514'
